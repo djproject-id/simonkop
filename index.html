@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>SIMONKOP</title>
+<style>
+html,body{margin:0;height:100%;background:#f9fafc;color:#0f172a;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f9fafc}
+#tunggu{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+#tunggu p{margin:0;color:#516074}#tunggu strong{font-size:20px}
+</style>
+</head>
+<body>
+<div id="tunggu" role="status"><strong>SIMONKOP</strong><p>Memuat halaman…</p></div>
+<noscript><p>Aktifkan JavaScript untuk membuka SIMONKOP.</p></noscript>
+<script>
+/* Memuat SIMONKOP tanpa sesi akun Google, sehingga pengalihan /u/1 pada Chrome dengan beberapa akun tidak terjadi.
+   Kunci pada tautan berada setelah tanda #, sehingga tidak terkirim ke server halaman ini. */
+(function(){
+  var APLIKASI='https://script.google.com/macros/s/AKfycby2zH7XF-CRrvLHlygwgyR-tDCdKm-E78shGdYzlrIgudVem5mCUv2cahXGzICF2U6F2g/exec';
+  var bingkai=null;
+  function buka(){
+    var m=/^#(isi|latihan)=([a-f0-9]{64})$/.exec(location.hash);
+    var alamat=APLIKASI+(m?'?produksi='+(m[1]==='isi'?'isi':'simulasi')+'&akses='+m[2]:'?produksi=panel');
+    document.title=m?'SIMONKOP | Asesmen Produksi':'SIMONKOP | Dashboard';
+    if(bingkai)bingkai.remove();
+    bingkai=document.createElement('iframe');
+    bingkai.title=document.title;
+    bingkai.credentialless=true;
+    bingkai.referrerPolicy='no-referrer';
+    bingkai.addEventListener('load',function(){document.getElementById('tunggu').hidden=true;document.getElementById('tunggu').style.display='none';});
+    bingkai.src=alamat;
+    document.body.append(bingkai);
+  }
+  /* Titipan draf formulir: hanya dari halaman Apps Script, disimpan di perangkat ini saja. */
+  addEventListener('message',function(e){
+    if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
+    var d=e.data;
+    if(!d||typeof d!=='object'||!/^simonkop-v35-[\w-]{1,60}$/.test(d.kunci||''))return;
+    try{
+      if(d.simonkop==='simpan'&&typeof d.isi==='string'&&d.isi.length<60000)localStorage.setItem(d.kunci,d.isi);
+      if(d.simonkop==='hapus')localStorage.removeItem(d.kunci);
+      if(d.simonkop==='baca')e.source.postMessage({simonkop:'isi',kunci:d.kunci,isi:localStorage.getItem(d.kunci)},e.origin);
+    }catch(x){}
+  });
+  addEventListener('hashchange',buka);
+  buka();
+})();
+</script>
+</body>
+</html>
